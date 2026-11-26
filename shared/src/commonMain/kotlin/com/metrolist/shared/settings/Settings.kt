@@ -382,13 +382,16 @@ class Settings(
     var miniplayerFocusMode by preference(false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
-    var castEnabled by preference(CastEnabledKey, true)
+    // Rosa build has no cast UI, so skip device discovery entirely.
+    var castEnabled: Boolean
+        get() = false
+        set(_) {}
     var castVolumeStep by preference(CastVolumeStepKey, 5)
     var showPlayerCastButton by preference(ShowPlayerCastButtonKey, true)
     var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, true)
 
     val isPlayerCastButtonVisible: Boolean
-        get() = castEnabled && showPlayerCastButton
+        get() = false
     var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
     var sliderStyle by preference(SliderStyle.DEFAULT)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
@@ -419,8 +422,13 @@ class Settings(
     var equalizerActiveProfileId by preference(EqualizerActiveProfileIdKey, "")
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
-    var playerType by preference(PlayerType.MODERN)
-    var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
+    // Rosa build: the Rosa style is the only player look.
+    var playerType: PlayerType
+        get() = PlayerType.ROSA
+        set(_) {}
+    var miniPlayerType: MiniPlayerType
+        get() = MiniPlayerType.ROSA
+        set(_) {}
     var useRoundedRectPlayButton by preference(false)
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
@@ -445,7 +453,7 @@ class Settings(
     val isAnimatedArtworkOrCanvasEnabled: Boolean
         get() = isCanvasEnabled || enableAnimatedCovers
 
-    var audioQuality by preference("AUTO")
+    var audioQuality by preference("HIGH")
     var audioNormalization by preference(false)
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)

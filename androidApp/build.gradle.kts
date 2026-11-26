@@ -193,6 +193,8 @@ java {
 
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
+val rosaRevision = providers.gradleProperty("rosaRevision").orNull?.toIntOrNull() ?: 0
+val rosaUpdateRepository = providers.gradleProperty("rosaUpdateRepository").orNull ?: "fedyaqq34356/metrolist-rosa"
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()
@@ -240,7 +242,7 @@ sentry {
     autoInstallation {
         enabled.set(false)
     }
-    ignoredBuildTypes.set(setOf("debug", "benchmark", "izzy"))
+    ignoredBuildTypes.set(setOf("debug", "benchmark", "izzy", "rosa"))
     tracingInstrumentation.enabled.set(false)
     org.set("metrolistgroup")
     projectName.set("metrolist-kmp")
@@ -272,6 +274,7 @@ android {
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"MetrolistGroup/Metrolist\"")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
@@ -323,6 +326,14 @@ android {
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
             matchingFallbacks += "release"
         }
+        create("rosa") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".rosa"
+            manifestPlaceholders["appLabel"] = "Metrolist Rosa"
+            buildConfigField("String", "UPDATE_REPOSITORY", "\"$rosaUpdateRepository\"")
+            signingConfig = if (hasReleaseSigning) signingConfigs["release"] else signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
         debug {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
@@ -355,6 +366,7 @@ android {
         }
         // The debug source set holds the no-op Sentry reporters.
         getByName("izzy").kotlin.directories += "src/debug/kotlin"
+        getByName("rosa").kotlin.directories += "src/debug/kotlin"
     }
 
     packaging {
@@ -415,13 +427,20 @@ androidComponents {
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
+        if (variant.buildType == "rosa") {
+            val upstreamCode = checkNotNull(android.defaultConfig.versionCode)
+            variant.outputs.forEach { output ->
+                output.versionName.set("$appVersion-rosa.$rosaRevision")
+                output.versionCode.set(upstreamCode * 10_000 + rosaRevision % 10_000)
+            }
+        }
     }
 }
 
 val composeStringsResource =
     "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
 
-listOf("debug", "release", "benchmark", "izzy").forEach { variant ->
+listOf("debug", "release", "benchmark", "izzy", "rosa").forEach { variant ->
     val verification =
         tasks.register<VerifyComposeResourcesTask>("verify${variant.replaceFirstChar(Char::uppercaseChar)}ComposeResources") {
             apkDirectory.set(layout.buildDirectory.dir("outputs/apk/$variant"))
@@ -437,7 +456,7 @@ configurations["benchmarkImplementation"].extendsFrom(configurations["releaseImp
 
 configurations
     .matching {
-        it.name in setOf("debugRuntimeClasspath", "releaseRuntimeClasspath", "benchmarkRuntimeClasspath", "izzyRuntimeClasspath")
+        it.name in setOf("debugRuntimeClasspath", "releaseRuntimeClasspath", "benchmarkRuntimeClasspath", "izzyRuntimeClasspath", "rosaRuntimeClasspath")
     }.configureEach {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
     }

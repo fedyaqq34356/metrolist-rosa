@@ -1,0 +1,118 @@
+name: Rosa
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    branches: [rosa]
+  workflow_dispatch:
+
+concurrency:
+  group: rosa
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Merge upstream and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out rosa
+        uses: actions/checkout@v4
+        with:
+          ref: rosa
+          fetch-depth: 0
+
+      - name: Merge latest upstream release
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag=$(gh api repos/MetrolistGroup/Metrolist/releases/latest --jq .tag_name)
+          git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
+          git fetch --quiet --no-tags upstream "refs/tags/$tag:refs/tags/$tag"
+          if ! git merge-base --is-ancestor "$tag" HEAD; then
+            if ! git merge --no-edit "$tag"; then
+              git merge --abort
+              echo "::error::Upstream $tag conflicts with the Rosa changes. The current release stays as it is; merge it by hand."
+              exit 1
+            fi
+          fi
+          source="$tag@$(git rev-parse --short=12 origin/rosa)"
+          last=$(gh release view --repo "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null | sed -n 's/^source: //p' || true)
+          if [[ "$EVENT" == "schedule" && "$last" == "$source" ]]; then
+            echo "Nothing new since $source"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git submodule update --init --recursive
+          version=$(sed -n 's/^appVersion=//p' gradle.properties)
+          echo "build=true" >> "$GITHUB_OUTPUT"
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "upstream=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version-rosa.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Gradle
+        if: steps.merge.outputs.build == 'true'
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: android-rosa
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        if: steps.merge.outputs.build == 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Prepare signing
+        if: steps.merge.outputs.build == 'true'
+        id: signing
+        uses: ./.github/actions/prepare-android-signing
+        env:
+          KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Require signing
+        if: steps.merge.outputs.build == 'true' && steps.signing.outputs.signing_available != 'true'
+        run: |
+          echo "::error::Signing secrets are missing; an APK signed with another key could not update the installed app."
+          exit 1
+
+      - name: Build APK
+        if: steps.merge.outputs.build == 'true'
+        env:
+          KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew :androidApp:assembleRosa --no-daemon --no-configuration-cache --max-workers="$(nproc)" \
+            -x :androidApp:lintVitalRosa \
+            -ProsaRevision=${{ github.run_number }} \
+            -ProsaUpdateRepository=${{ github.repository }} \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+          cp androidApp/build/outputs/apk/rosa/androidApp-rosa.apk Metrolist-Rosa.apk
+
+      - name: Publish release
+        if: steps.merge.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.merge.outputs.version }}
+          UPSTREAM: ${{ steps.merge.outputs.upstream }}
+          SOURCE: ${{ steps.merge.outputs.source }}
+        run: |
+          set -euo pipefail
+          printf 'Metrolist %s with the Rosa changes.\n\nsource: %s\n' "$UPSTREAM" "$SOURCE" > notes.md
+          gh release create "v$VERSION" Metrolist-Rosa.apk \
+            --repo "$GITHUB_REPOSITORY" --target rosa --title "Rosa $VERSION" --notes-file notes.md

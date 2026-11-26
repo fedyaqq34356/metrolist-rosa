@@ -188,6 +188,11 @@ import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
+import com.metrolist.shared.ui.rosa.RosaIconButton
+import com.metrolist.shared.ui.rosa.RosaPlayerControls
+import com.metrolist.shared.ui.rosa.rememberRosaAccent
+import com.metrolist.shared.ui.rosa.rememberRosaBands
+import com.metrolist.shared.ui.rosa.rosaGlowRings
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.LocalIsTv
@@ -731,6 +736,10 @@ fun PlayerScreen(
     }
 
     val gradientColors = if (currentSong?.displayThumbnail != null) uiState.gradientColors else emptyList()
+    val isRosaPlayer = playerType == PlayerType.ROSA
+    val rosaActive = isRosaPlayer && isPlayerContentVisible && isScreenVisible
+    val rosaAccentColor = rememberRosaAccent(if (isRosaPlayer) currentSong?.thumbnail else null)
+    val rosaBands = rememberRosaBands(platform.rememberAudioSpectrum(rosaActive), isPlaying, rosaActive)
 
     // Show video throughout visible sheet motion so reopening does not briefly expose static artwork.
     val shouldPresentMusicVideo =
@@ -1832,7 +1841,18 @@ fun PlayerScreen(
                                                                             boundsTransform = albumArtBoundsTransform,
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
                                                                         ).aspectRatio(1f)
-                                                                        .clip(albumArtShape),
+                                                                        .then(
+                                                                            if (isRosaPlayer) {
+                                                                                Modifier.rosaGlowRings(
+                                                                                    accent = rosaAccentColor,
+                                                                                    bands = rosaBands,
+                                                                                    cornerRadius = 20.dp,
+                                                                                    spread = 16.dp,
+                                                                                )
+                                                                            } else {
+                                                                                Modifier
+                                                                            },
+                                                                        ).clip(albumArtShape),
                                                             ) {
                                                                 CrossfadeArtwork(
                                                                     animate = LocalPlayerContentActive.current,
@@ -2097,6 +2117,16 @@ fun PlayerScreen(
                                                 buttonColor = textBackgroundColor,
                                                 onButtonColor = vintageOnButtonColor(textBackgroundColor),
                                             )
+                                        } else if (isRosaPlayer && !uiState.isLyricsVisible) {
+                                            RosaIconButton(
+                                                icon = if (isLiked) MetrolistIcons.Rounded.Favorite else MetrolistIcons.Rounded.FavoriteBorder,
+                                                description = stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
+                                                tint = if (isLiked) rosaAccentColor else Color.White.copy(alpha = 0.72f),
+                                                onClick = {
+                                                    hapticManager.toggle(!isLiked)
+                                                    toggleDisplayedLike()
+                                                },
+                                            )
                                         } else {
                                             PlayerActionRow(
                                                 isLyricsVisible = uiState.isLyricsVisible,
@@ -2146,8 +2176,14 @@ fun PlayerScreen(
                                             canSeek = !isListenTogetherGuest,
                                             isCasting = castState.isConnected,
                                             songId = currentSong?.id,
-                                            progressColor = textBackgroundColor.takeIf { playerType == PlayerType.CLASSIC },
+                                            progressColor =
+                                                when (playerType) {
+                                                    PlayerType.CLASSIC -> textBackgroundColor
+                                                    PlayerType.ROSA -> rosaAccentColor
+                                                    else -> null
+                                                },
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
+                                            rosaBands = rosaBands.takeIf { isRosaPlayer },
                                         )
                                     }
                                 }
@@ -2244,6 +2280,25 @@ fun PlayerScreen(
                                                             viewModel.next()
                                                         },
                                                         sideButtonColor = textBackgroundColor,
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                    )
+                                                }
+
+                                                PlayerType.ROSA -> {
+                                                    RosaPlayerControls(
+                                                        isPlaying = isPlaying,
+                                                        isLoading = isPlaybackLoading && contentActive,
+                                                        accent = rosaAccentColor,
+                                                        buttonSize = primaryControlSize,
+                                                        onSkipPrevious = {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.previous()
+                                                        },
+                                                        onTogglePlay = { viewModel.togglePlayPause() },
+                                                        onSkipNext = {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.next()
+                                                        },
                                                         modifier = Modifier.fillMaxWidth(),
                                                     )
                                                 }
@@ -2377,6 +2432,43 @@ fun PlayerScreen(
                                             contentColor = textBackgroundColor,
                                             modifier = Modifier.padding(bottom = navigationBarBottomPadding),
                                         )
+                                    } else if (isRosaPlayer) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.SpaceEvenly,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(bottom = navigationBarBottomPadding + 8.dp, top = 8.dp),
+                                        ) {
+                                            RosaIconButton(
+                                                icon = MetrolistIcons.Default.Lyrics,
+                                                description = stringResource(Res.string.lyrics),
+                                                tint = if (uiState.isLyricsVisible) rosaAccentColor else Color.White.copy(alpha = 0.6f),
+                                                onClick = {
+                                                    hapticManager.toggle(!uiState.isLyricsVisible)
+                                                    viewModel.setLyricsVisible(!uiState.isLyricsVisible)
+                                                },
+                                            )
+                                            RosaIconButton(
+                                                icon = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                                                description = stringResource(Res.string.queue),
+                                                tint = Color.White.copy(alpha = 0.6f),
+                                                onClick = {
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    openQueueSheet()
+                                                },
+                                            )
+                                            RosaIconButton(
+                                                icon = MetrolistIcons.Default.MoreVert,
+                                                description = stringResource(Res.string.more_options),
+                                                tint = Color.White.copy(alpha = 0.6f),
+                                                onClick = {
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    showPlayerMenu = true
+                                                },
+                                            )
+                                        }
                                     } else {
                                         PlayerBottomControls(
                                             sleepTimerState = sleepTimerState,

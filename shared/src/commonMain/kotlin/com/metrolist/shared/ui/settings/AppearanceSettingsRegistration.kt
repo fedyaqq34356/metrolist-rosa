@@ -80,6 +80,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             SettingsChoice(ThemePaletteStyle.CONTENT.name, stringResource(Res.string.theme_palette_content)),
         )
     val selectedPalette = paletteChoices.first { it.id == settings.themePaletteStyle.name }.label
+    val rosaOnly = host.platform == SettingsPlatform.ANDROID
     page(
         id = SettingsPageId.APPEARANCE,
         title = stringResource(Res.string.appearance_title),
@@ -97,6 +98,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             ) { id ->
                 settings.themeMode = ThemeMode.valueOf(id)
             }
+            if (!rosaOnly) {
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
             if (appIconChoices.isNotEmpty()) {
                 val selectedIconLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label
@@ -172,6 +174,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.settings_fonts_overview),
                 )
             }
+            }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
             group("libraryGrid", stringResource(Res.string.library)) {
@@ -185,7 +188,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.libraryGridColumns = it.toInt() }
             }
         }
-        if (host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.DESKTOP) {
+        if (!rosaOnly && (host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.DESKTOP)) {
             val densityChoices =
                 DensityScale.entries.map { scale ->
                     SettingsChoice(
@@ -332,7 +335,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.desktopTrayToggleOnClick = it }
             }
         }
-        if (host.platform != SettingsPlatform.DESKTOP) {
+        if (host.platform != SettingsPlatform.DESKTOP && !rosaOnly) {
             group("playerAppearance", stringResource(Res.string.appearance_player)) {
                 if (SettingsPageId.PLAYER_STYLE in host.availablePages) {
                     navigation(
@@ -504,7 +507,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 }
             }
         }
-        if (host.platform != SettingsPlatform.DESKTOP) {
+        if (host.platform != SettingsPlatform.DESKTOP && !rosaOnly) {
             group("gestures", stringResource(Res.string.song_gestures)) {
                 switch(
                     id = "swipeThumbnail",
@@ -604,6 +607,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
                     SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
                     SettingsChoice(PlayerType.CLASSIC.name, stringResource(Res.string.player_type_classic)),
+                    SettingsChoice(PlayerType.ROSA.name, stringResource(Res.string.player_type_rosa)),
                 )
             }
         val selectedPlayerType =
@@ -886,6 +890,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 SettingsChoice(MiniPlayerType.EXPRESSIVE.name, stringResource(Res.string.player_type_expressive)),
                 SettingsChoice(MiniPlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
                 SettingsChoice(MiniPlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
+                SettingsChoice(MiniPlayerType.ROSA.name, stringResource(Res.string.player_type_rosa)),
             )
         val miniPlayerBackgroundChoices =
             listOf(

@@ -57,51 +57,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         icon = MetrolistIcons.Outlined.PlayArrow,
         tone = SettingsTone.ROSE,
     ) {
-        if (host.platform != SettingsPlatform.IOS) {
-            group("cast", stringResource(Res.string.settings_cast_title)) {
-                switch(
-                    id = "castEnabled",
-                    title = stringResource(Res.string.settings_cast_title),
-                    description = stringResource(Res.string.cast_description),
-                    checked = settings.castEnabled,
-                ) {
-                    settings.castEnabled = it
-                }
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    inlineSlider(
-                        id = "castVolumeStep",
-                        title = stringResource(Res.string.cast_volume_step),
-                        description = stringResource(Res.string.cast_volume_step_description),
-                        valueLabel = "${settings.castVolumeStep}${stringResource(Res.string.percent_symbol)}",
-                        value = settings.castVolumeStep.toFloat(),
-                        defaultValue = settings.defaultValue(settings::castVolumeStep).toFloat(),
-                        range = 1f..10f,
-                        steps = 8,
-                        enabled = settings.castEnabled,
-                    ) { settings.castVolumeStep = it.roundToInt() }
-                }
-            }
-        }
         group("audio", stringResource(Res.string.general)) {
-            choice(
-                id = "audioQuality",
-                title = stringResource(Res.string.audio_quality),
-                valueLabel = audioQualityChoices.firstOrNull { it.id == settings.audioQuality }?.label,
-                choices = audioQualityChoices,
-                selectedChoiceId = settings.audioQuality,
-                description = stringResource(Res.string.settings_audio_quality_summary),
-            ) {
-                settings.audioQuality = it
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
-            if (host.platform != SettingsPlatform.IOS) {
-                switch(
-                    id = "sponsorBlockEnabled",
-                    title = stringResource(Res.string.sponsorblock_podcasts),
-                    description = stringResource(Res.string.sponsorblock_podcasts_description),
-                    checked = settings.sponsorBlockEnabled,
-                ) { settings.sponsorBlockEnabled = it }
-            }
             switch(
                 id = "skipSilence",
                 title = stringResource(Res.string.skip_silence),
@@ -110,23 +66,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) {
                 settings.skipSilence = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
-            if (host.platform != SettingsPlatform.IOS) {
-                switch(
-                    id = "skipSilenceInstant",
-                    title = stringResource(Res.string.skip_silence_instant),
-                    description =
-                        if (settings.skipSilence) {
-                            stringResource(Res.string.skip_silence_instant_desc)
-                        } else {
-                            stringResource(Res.string.settings_requires_enabled, stringResource(Res.string.skip_silence))
-                        },
-                    checked = settings.skipSilenceInstant,
-                    enabled = settings.skipSilence,
-                ) {
-                    settings.skipSilenceInstant = it
-                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-                }
             }
             switch(
                 id = "keepPausedOnSongChange",
@@ -140,51 +79,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.auto_skip_next_on_error_desc),
                 checked = settings.autoSkipNextOnError,
             ) { settings.autoSkipNextOnError = it }
-            inlineSlider(
-                id = "seekDuration",
-                title = stringResource(Res.string.seek_duration),
-                description =
-                    stringResource(
-                        when (host.platform) {
-                            SettingsPlatform.DESKTOP -> Res.string.seek_duration_description
-                            SettingsPlatform.ANDROID -> Res.string.seek_duration_description_android
-                            SettingsPlatform.IOS -> Res.string.seek_duration_description_skip_controls
-                        },
-                    ),
-                valueLabel = stringResource(Res.string.settings_seconds_value, settings.seekDurationSeconds),
-                value = settings.seekDurationSeconds.toFloat(),
-                defaultValue = settings.defaultValue(settings::seekDurationSeconds).toFloat(),
-                range = 5f..30f,
-                steps = 4,
-            ) { settings.seekDurationSeconds = it.roundToInt() }
-            if (host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "seekExtraSeconds",
-                    title = stringResource(Res.string.seek_seconds_addup),
-                    description = stringResource(Res.string.seek_seconds_addup_desc),
-                    checked = settings.seekExtraSeconds,
-                ) { settings.seekExtraSeconds = it }
-            }
-            switch(
-                id = "varispeed",
-                title = stringResource(Res.string.varispeed),
-                description = stringResource(Res.string.varispeed_description),
-                checked = settings.varispeed,
-            ) { enabled ->
-                settings.varispeed = enabled
-                if (enabled) {
-                    settings.playbackPitch = settings.playbackSpeed
-                    host.onFloatSettingChanged(SettingsChangeEffect.PLAYBACK_PITCH, settings.playbackPitch)
-                }
-            }
-            if (host.platform == SettingsPlatform.ANDROID) {
-                switch(
-                    id = "audioTrackPlaybackParams",
-                    title = stringResource(Res.string.audio_track_playback_params),
-                    description = stringResource(Res.string.audio_track_playback_params_description),
-                    checked = settings.audioTrackPlaybackParams,
-                ) { settings.audioTrackPlaybackParams = it }
-            }
             if (host.platform == SettingsPlatform.DESKTOP) {
                 val playbackSpeed = host.playbackSpeedOverride ?: settings.playbackSpeed
                 inlineSlider(

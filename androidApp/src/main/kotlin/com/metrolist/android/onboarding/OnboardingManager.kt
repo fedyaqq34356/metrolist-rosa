@@ -9,7 +9,7 @@ class OnboardingManager(
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     val isComplete: Boolean
-        get() = preferences.getBoolean(KEY_COMPLETE, false)
+        get() = true
 
     fun complete() {
         preferences.edit { putBoolean(KEY_COMPLETE, true) }

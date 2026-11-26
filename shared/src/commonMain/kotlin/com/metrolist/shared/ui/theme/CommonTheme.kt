@@ -220,9 +220,42 @@ fun selectArtworkSeedColor(
             pixelAt((index % sampleWidth) * width / sampleWidth, (index / sampleWidth) * height / sampleHeight)
         }.filter { it ushr 24 >= 128 }
     if (pixels.isEmpty()) return ArtworkFallbackSeedColor
+    dominantArtworkColor(pixels)?.let { return it }
     // The sample is bounded; keep its exact colors so sparse accents are not merged into neutrals.
     val colors = pixels.groupingBy { it or 0xFF000000.toInt() }.eachCount()
     return Color(Score.score(colors, fallbackColorArgb = ArtworkFallbackSeedColor.toArgb()).first())
+}
+
+/**
+ * Colour covering the largest area of the artwork, close to how Android's Palette picks the dominant
+ * swatch that the system media notification is painted with, so the player and the notification agree.
+ * Only near-black and near-white pixels are ignored; muted tones count by area like any other.
+ */
+private fun dominantArtworkColor(pixels: List<Int>): Color? {
+    // 3 bits per channel: coarse boxes, similar in size to Palette's 16 median-cut swatches.
+    val count = IntArray(512)
+    val sumR = LongArray(512)
+    val sumG = LongArray(512)
+    val sumB = LongArray(512)
+    var counted = 0
+    for (pixel in pixels) {
+        val r = pixel ushr 16 and 0xFF
+        val g = pixel ushr 8 and 0xFF
+        val b = pixel and 0xFF
+        val lightness = (maxOf(r, g, b) + minOf(r, g, b)) / 510f
+        if (lightness <= 0.05f || lightness >= 0.95f) continue
+        val box = (r ushr 5 shl 6) or (g ushr 5 shl 3) or (b ushr 5)
+        count[box]++
+        sumR[box] += r.toLong()
+        sumG[box] += g.toLong()
+        sumB[box] += b.toLong()
+        counted++
+    }
+    if (counted < pixels.size / 20) return null
+    var best = 0
+    for (i in 1 until count.size) if (count[i] > count[best]) best = i
+    val n = count[best].toFloat()
+    return Color(sumR[best] / n / 255f, sumG[best] / n / 255f, sumB[best] / n / 255f)
 }
 
 internal fun isArtworkBright(argbPixels: List<Int>): Boolean {

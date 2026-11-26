@@ -256,6 +256,7 @@ import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.deviceconnect.DeviceConnectPairingHost
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.added_songs_to_playlist
@@ -325,6 +326,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
+import com.metrolist.shared.ui.rosa.RosaMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -527,7 +529,7 @@ fun MetrolistApp(
                 else -> Unit
             }
         }
-        PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice) {
+        PopupVisibility(visible = false && YouTubeSessionState.showExpiredSessionNotice) {
             AlertDialog(
                 onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
                 title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
@@ -890,10 +892,11 @@ fun MetrolistApp(
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
         val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopMiniPlayer
         val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopMiniPlayer
+        val isRosaMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.ROSA && !useDesktopMiniPlayer
         val miniPlayerBottomSpacing =
             when {
                 isExpressiveMiniPlayer -> ModernMiniPlayerBottomSpacing
-                isModernMiniPlayer -> ModernMiniPlayerBottomSpacing
+                isModernMiniPlayer || isRosaMiniPlayer -> ModernMiniPlayerBottomSpacing
                 else -> 0.dp
             }
         val hiddenMiniPlayerBottomOffset = safeBottomPadding + miniPlayerBottomSpacing
@@ -909,6 +912,8 @@ fun MetrolistApp(
                 DesktopMiniPlayerHeight
             } else if (isExpressiveMiniPlayer) {
                 ExpressiveMiniPlayerHeight
+            } else if (isRosaMiniPlayer) {
+                RosaMiniPlayerHeight
             } else if (isModernMiniPlayer) {
                 modernMiniPlayerHeight(LocalDensity.current)
             } else {
@@ -992,65 +997,15 @@ fun MetrolistApp(
             LocalPlaylistAdder provides addToPlaylist,
         ) {
             val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
-                val accountName = authManager.accountName
-                val accountThumbnail = authManager.accountThumbnail
-                var showAccountMenu by remember { mutableStateOf(false) }
-                val updatePending = stringResource(Res.string.update_pending)
-                Box {
-                    IconButton(
-                        onClick = { showAccountMenu = true },
-                        modifier =
-                            (
-                                if (hasPendingUpdate) {
-                                    buttonModifier.semantics { stateDescription = updatePending }
-                                } else {
-                                    buttonModifier
-                                }
-                            ).tvFocusHighlight(
-                                CircleShape,
-                                scale = 1.08f,
-                                bringIntoView = false,
-                            ).navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        TopBarProfileAvatar(
-                            accountName = accountName,
-                            accountThumbnail = accountThumbnail,
-                            hasPendingUpdate = hasPendingUpdate,
-                        )
-                    }
-                    if (showAccountMenu) {
-                        AccountMenu(
-                            onClose = { showAccountMenu = false },
-                            onNavigateToLogin = { navigator.navigate(Screen.Login) },
-                            onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
-                            onNavigateToSwitchChannel = {
-                                navigator.navigate(Screen.SwitchChannel)
-                            },
-                            onNavigateToHistory =
-                                if (navigationState.topLevelRoute == Screen.Library) {
-                                    { navigator.navigate(Screen.History) }
-                                } else {
-                                    null
-                                },
-                            onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
-                            onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
-                            onNavigateToSettings = { navigator.navigate(Screen.Settings) },
-                            onLogout = {
-                                coroutineScope.launch {
-                                    authManager.clearAllCredentials()
-                                    context.packageManager
-                                        .getLaunchIntentForPackage(context.packageName)
-                                        ?.apply {
-                                            addFlags(
-                                                Intent.FLAG_ACTIVITY_NEW_TASK or
-                                                    Intent.FLAG_ACTIVITY_CLEAR_TASK,
-                                            )
-                                        }?.let(context::startActivitySafely)
-                                }
-                            },
-                        )
-                    }
+                IconButton(
+                    onClick = { navigator.navigate(Screen.Settings) },
+                    modifier = buttonModifier.tvFocusHighlight(CircleShape, scale = 1.08f, bringIntoView = false),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.Settings,
+                        contentDescription = stringResource(Res.string.settings),
+                    )
                 }
             }
             Column(

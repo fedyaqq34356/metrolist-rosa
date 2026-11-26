@@ -72,6 +72,7 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
+import com.metrolist.shared.ui.rosa.AudioSpectrum
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.launch
@@ -335,6 +336,9 @@ class AndroidPlayerPlatform(
             onDismiss = onDismiss,
         )
     }
+
+    @Composable
+    override fun rememberAudioSpectrum(active: Boolean): AudioSpectrum? = rememberAndroidAudioSpectrum(playerConnection, active)
 
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? {

@@ -238,6 +238,7 @@ import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackControllerPlayerSession
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
+import com.metrolist.shared.ui.rosa.RosaMiniPlayerHeight
 import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.collectWhilePlayerActive
 import com.metrolist.shared.ui.screens.AboutScreen
@@ -793,6 +794,7 @@ fun MobileApp(
         when (Settings.shared.miniPlayerType) {
             MiniPlayerType.MODERN -> modernMiniPlayerHeight(LocalDensity.current)
             MiniPlayerType.EXPRESSIVE -> ExpressiveMiniPlayerHeight
+            MiniPlayerType.ROSA -> RosaMiniPlayerHeight
             else -> MiniPlayerHeight
         }
     var playerSheetSettled by remember { mutableStateOf(false) }

@@ -62,7 +62,12 @@ data class GitHubRelease(
     /** Nightlies share one tag, so their package digest tells them apart. */
     val updateKey: String get() = if (isNightly) "$NIGHTLY_TAG:${apk?.digest}" else version
     val isPublishedStable: Boolean
-        get() = !draft && !prerelease && ReleaseVersion.parse(tagName)?.prerelease?.isEmpty() == true
+        get() {
+            val parsed = ReleaseVersion.parse(tagName) ?: return false
+            // Rosa builds are tagged <upstream>-rosa.<run>; that suffix marks the fork, not a prerelease.
+            val fork = parsed.prerelease.firstOrNull() == "rosa"
+            return !draft && !prerelease && (parsed.prerelease.isEmpty() || fork)
+        }
     val apk: GitHubReleaseAsset?
         get() {
             val candidates =
@@ -123,8 +128,8 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
-    private const val RELEASES_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases/tags/$NIGHTLY_TAG"
+    private const val RELEASES_URL = "https://api.github.com/repos/${BuildConfig.UPDATE_REPOSITORY}/releases?per_page=50"
+    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/${BuildConfig.UPDATE_REPOSITORY}/releases/tags/$NIGHTLY_TAG"
     private const val NOTIFICATION_ID = 1400
     private const val MAX_APK_BYTES = 512L * 1024 * 1024
     private const val MIN_FREE_SPACE_BYTES = 16L * 1024 * 1024
@@ -710,10 +715,11 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-metrolist-v1"
+private const val CACHE_SOURCE = "github-releases-${BuildConfig.UPDATE_REPOSITORY}-v1"
 private val PREFERRED_APK_NAMES =
     listOf(
         "Metrolist.apk",
+        "Metrolist-Rosa.apk",
         "Metrolist-Android-release.apk",
         "androidApp-release.apk",
         "nightly-Metrolist-Android-release.apk",

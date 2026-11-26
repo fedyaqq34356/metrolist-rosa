@@ -1661,6 +1661,7 @@
     <string name="player_type_modern">Modern</string>
     <!-- Translators: Option or section label for player type vintage in the settings. -->
     <string name="player_type_vintage">Vintage</string>
+    <string name="player_type_rosa">Rosa</string>
     <string name="player_type_expressive">Expressive</string>
     <!-- Translators: Option or section label for player type classic in the settings. -->
     <string name="player_type_classic">Classic</string>
@@ -2646,7 +2647,7 @@
     <!-- Translators: Label for source in the song details. -->
     <string name="source">Source</string>
     <!-- Translators: Empty-state prompt for searching the YouTube Music catalog, not the local library. -->
-    <string name="start_typing_to_search_music">Start typing to search YouTube Music</string>
+    <string name="start_typing_to_search_music">Start typing</string>
     <!-- Translators: Label for activity in the listening statistics. -->
     <string name="statistics_activity">Activity</string>
     <!-- Translators: Label for duration hours minutes in the listening statistics. %1$d is the hour count; %2$d is the minute count. -->

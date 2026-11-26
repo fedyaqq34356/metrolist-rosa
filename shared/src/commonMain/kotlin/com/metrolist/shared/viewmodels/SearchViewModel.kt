@@ -2,7 +2,10 @@ package com.metrolist.shared.viewmodels
 
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SearchFilter
+import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions
 import com.metrolist.shared.model.SearchSummaryPage
@@ -15,6 +18,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -108,13 +112,19 @@ class SearchViewModel(
             suggestionsJob =
                 scope.launch {
                     delay(300L.milliseconds)
-                    val result = repository.getSearchSuggestions(newQuery) ?: return@launch
+                    val queries = async { repository.getSearchSuggestions(newQuery) }
+                    val summary = async { repository.getSearchSummary(newQuery, recordSearchHistory = false) }
+                    val result = queries.await()
+                    val topItems = summary.await()?.let(::topSearchItems)
+                    if (result == null && topItems == null) return@launch
                     if (isCurrentSearchRequest(_uiState.value, newQuery, submitted = false)) {
                         _uiState.update { state ->
                             state.copy(
                                 searchSuggestions =
-                                    result.copy(
-                                        recommendedItems = BlockedContent.filterItems(result.recommendedItems),
+                                    SearchSuggestions(
+                                        queries = result?.queries.orEmpty().take(3),
+                                        recommendedItems =
+                                            BlockedContent.filterItems(topItems ?: result?.recommendedItems.orEmpty()),
                                     ),
                             )
                         }
@@ -772,3 +782,25 @@ internal fun shouldAddSearchHistory(
     query: String,
     paused: Boolean,
 ): Boolean = !paused && !YouTubeUrlParser.isYouTubeUrl(query)
+
+/**
+ * Live results while typing: what YouTube Music ranks as the top result, then official songs,
+ * then the best artist and album. User uploads and plain videos are left for the full results page.
+ */
+internal fun topSearchItems(page: SearchSummaryPage): List<YTItem>? {
+    val summaries = page.summaries.takeIf { it.isNotEmpty() } ?: return null
+    val picked = LinkedHashMap<String, YTItem>()
+    fun add(item: YTItem) {
+        if (item.id !in picked) picked[item.id] = item
+    }
+    summaries.filter { it.isTopResult }.flatMap { it.items }.take(2).forEach(::add)
+    val rest = summaries.filterNot { it.isTopResult }.flatMap { it.items }
+    rest
+        .filterIsInstance<SongItem>()
+        .filter { !it.isUploaded && !it.isVideoSong }
+        .take(5)
+        .forEach(::add)
+    rest.filterIsInstance<ArtistItem>().firstOrNull()?.let(::add)
+    rest.filterIsInstance<AlbumItem>().firstOrNull()?.let(::add)
+    return picked.values.toList().takeIf { it.isNotEmpty() }
+}

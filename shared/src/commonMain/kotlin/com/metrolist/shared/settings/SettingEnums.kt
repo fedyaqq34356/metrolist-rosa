@@ -172,12 +172,14 @@ enum class PlayerType {
     MODERN,
     VINTAGE,
     CLASSIC,
+    ROSA,
 }
 
 enum class MiniPlayerType {
     MODERN,
     VINTAGE,
     EXPRESSIVE,
+    ROSA,
 }
 
 enum class DensityScale(

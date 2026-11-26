@@ -112,6 +112,7 @@ import coil3.toBitmap
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.ui.player.rememberAndroidAudioSpectrum
 import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.theme.PlayerColorExtractor
 import com.metrolist.shared.constants.MiniPlayerHeight
@@ -135,6 +136,8 @@ import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.interpolatePlaybackPosition
 import com.metrolist.shared.settings.MiniPlayerType
+import com.metrolist.shared.ui.rosa.RosaMiniPlayer
+import com.metrolist.shared.ui.rosa.RosaMiniPlayerHeight
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -208,6 +211,7 @@ fun MiniPlayer(
     val miniPlayerActive = bottomSheetState?.isCollapsed != false && lifecycleState == Lifecycle.State.RESUMED
     val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopLayout
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
+    val isRosa = Settings.shared.miniPlayerType == MiniPlayerType.ROSA && !useDesktopLayout
     val expressiveProgressEnabled = isExpressiveMiniPlayer && Settings.shared.showExpressiveMiniPlayerProgress
     val progressActive = miniPlayerActive && (!isExpressiveMiniPlayer || expressiveProgressEnabled) && !useDesktopLayout && !isLive
     var progressWidthPx by remember { mutableIntStateOf(0) }
@@ -344,13 +348,15 @@ fun MiniPlayer(
                         DesktopMiniPlayerHeight
                     } else if (isExpressiveMiniPlayer) {
                         ExpressiveMiniPlayerHeight
+                    } else if (isRosa) {
+                        RosaMiniPlayerHeight
                     } else if (isModern) {
                         modernMiniPlayerHeight(LocalDensity.current)
                     } else {
                         MiniPlayerHeight
                     },
                 ).then(
-                    if (isModern || isExpressiveMiniPlayer) {
+                    if (isModern || isExpressiveMiniPlayer || isRosa) {
                         Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                             .padding(horizontal = ModernMiniPlayerHorizontalPadding)
@@ -373,6 +379,41 @@ fun MiniPlayer(
                     onSkipPrevious = { playerConnection.skipToPrevious() },
                 ),
     ) {
+        if (isRosa) {
+            RosaMiniPlayer(
+                song = song,
+                isPlaying = if (isListenTogetherGuest) !isMuted else isPlaying,
+                isLoading = isPlaybackLoading && miniPlayerActive,
+                active = miniPlayerActive,
+                progress = { progress.value },
+                progressAvailable = !isLive && duration > 0L,
+                spectrum = rememberAndroidAudioSpectrum(playerConnection, miniPlayerActive),
+                onTogglePlay = {
+                    hapticManager.toggle(if (isListenTogetherGuest) isMuted else !isPlaying)
+                    if (isListenTogetherGuest) {
+                        playerConnection.setVolume(if (volume > 0.01f) 0f else 1f)
+                    } else {
+                        playerConnection.togglePlayPause()
+                    }
+                },
+                onSkipNext = {
+                    hapticManager.perform(HapticEvent.PRESS)
+                    playerConnection.skipToNext()
+                },
+                onExpand = {
+                    hapticManager.perform(HapticEvent.PRESS)
+                    onExpand()
+                },
+                canSkipNext = canSkipNext && !isListenTogetherGuest,
+                marqueeModifier = marqueeModifier,
+                modifier =
+                    Modifier
+                        .then(if (cardFocusRequester != null) Modifier.focusRequester(cardFocusRequester) else Modifier)
+                        .onSizeChanged { progressWidthPx = it.width }
+                        .graphicsLayer { translationX = dragOffset.value.x },
+            )
+            return@Box
+        }
         if (isExpressiveMiniPlayer) {
             val database: MusicDatabase = koinInject()
             val artist = song.artists.firstOrNull { !it.id.isNullOrBlank() }

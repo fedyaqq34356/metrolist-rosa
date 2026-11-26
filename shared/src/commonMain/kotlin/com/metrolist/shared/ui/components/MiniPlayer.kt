@@ -99,6 +99,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.rosa.RosaMiniPlayer
 import com.metrolist.shared.ui.theme.getGradientColors
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.utils.artworkBlur
@@ -164,6 +165,28 @@ fun MiniPlayer(
             onLike = onLike,
             onSubscribeToggle = onSubscribeToggle.takeIf { !artistId.isNullOrBlank() },
             onAddToPlaylist = onAddToPlaylist,
+        )
+        return
+    }
+    if (Settings.shared.miniPlayerType == MiniPlayerType.ROSA) {
+        RosaMiniPlayer(
+            song = song,
+            isPlaying = isPlaying,
+            isLoading = isLoading && active,
+            active = active,
+            progress = { if (durationMs > 0L) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
+            progressAvailable = !song.isLive && durationMs > 0L,
+            spectrum = null,
+            onTogglePlay = {
+                haptics.toggle(!isPlaying)
+                onTogglePlay()
+            },
+            onSkipNext = onSkipNext,
+            onExpand = onExpand,
+            canSkipNext = canSkipNext,
+            playbackEnabled = playbackEnabled,
+            marqueeModifier = marqueeModifier,
+            modifier = modifier.padding(horizontal = 12.dp),
         )
         return
     }

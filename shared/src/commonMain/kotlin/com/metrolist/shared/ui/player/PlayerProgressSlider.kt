@@ -8,6 +8,7 @@ package com.metrolist.shared.ui.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
@@ -44,6 +45,8 @@ import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.components.sliders.progressAtPixel
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.rosa.RosaBands
+import com.metrolist.shared.ui.rosa.RosaSpectrumSeekBar
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatDuration
@@ -63,6 +66,7 @@ internal fun PlayerProgressSlider(
     progressColor: Color? = null,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
+    rosaBands: RosaBands? = null,
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -150,6 +154,52 @@ internal fun PlayerProgressSlider(
             stringResource(Res.string.playback_position_time, elapsedText, durationText)
         }
 
+    if (rosaBands != null) {
+        val accent = progressColor ?: MaterialTheme.colorScheme.primary
+        val seekEnabled = canSeek && !isLive && duration > 0L
+        RosaSpectrumSeekBar(
+            bands = rosaBands,
+            accent = accent,
+            progress = {
+                if (isLive) {
+                    1f
+                } else if (isDraggingSlider) {
+                    sliderValue
+                } else {
+                    pendingSeek?.let { it.targetMs.toFloat() / duration } ?: progress()
+                }
+            },
+            enabled = seekEnabled,
+            onSeekPreview = { newValue ->
+                if (seekEnabled) {
+                    pendingSeek = null
+                    isDraggingSlider = true
+                    sliderValue = newValue
+                }
+            },
+            onSeekFinished = {
+                if (isDraggingSlider && seekEnabled) {
+                    hapticManager.perform(HapticEvent.CONFIRM)
+                    val seek =
+                        PendingSeekPosition(
+                            targetMs = (sliderValue.coerceIn(0f, 1f).toDouble() * duration).toLong(),
+                            previousPositionMs = viewModel.currentPosition.value,
+                        )
+                    if (viewModel.seekTo(sliderValue, duration, songId)) pendingSeek = seek
+                }
+                isDraggingSlider = false
+            },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(36.dp)
+                    .onSizeChanged { trackWidthPx = it.width }
+                    .semantics {
+                        contentDescription = positionLabel
+                        stateDescription = timeDescription
+                    },
+        )
+    } else {
     key(songId, isLive) {
         PlaybackProgressSlider(
             modifier =
@@ -220,6 +270,7 @@ internal fun PlayerProgressSlider(
                     )
                 },
         )
+    }
     }
 
     if (showTimers) {

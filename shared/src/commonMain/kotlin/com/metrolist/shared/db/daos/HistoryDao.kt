@@ -24,6 +24,7 @@ import com.metrolist.shared.db.entities.HistorySnapshot
 import com.metrolist.shared.db.entities.HistoryStatExclusion
 import com.metrolist.shared.db.entities.RecognitionHistory
 import com.metrolist.shared.db.entities.SearchHistory
+import com.metrolist.shared.db.entities.Song
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 
@@ -96,6 +97,17 @@ interface HistoryDao {
     @Transaction
     @Query("SELECT * FROM event ORDER BY rowId DESC")
     fun events(): Flow<List<EventWithSong>>
+
+    @Transaction
+    @Query(
+        """
+        SELECT song.* FROM song
+        JOIN (SELECT songId, MAX(rowId) AS lastPlayed FROM event GROUP BY songId ORDER BY lastPlayed DESC LIMIT :limit) recent
+        ON recent.songId = song.id
+        ORDER BY recent.lastPlayed DESC
+        """,
+    )
+    fun recentlyPlayedSongs(limit: Int): Flow<List<Song>>
 
     @Transaction
     @Query("SELECT * FROM event WHERE id IN (:ids)")

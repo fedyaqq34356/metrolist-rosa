@@ -11,6 +11,7 @@ import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.rosa.AudioSpectrum
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
 
@@ -105,6 +106,10 @@ interface PlayerPlatform {
 
     @Composable
     fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = null
+
+    /** Live spectrum of the playing audio, or null when the platform cannot capture it. */
+    @Composable
+    fun rememberAudioSpectrum(active: Boolean): AudioSpectrum? = null
 
     @Composable
     fun LyricsMenu(

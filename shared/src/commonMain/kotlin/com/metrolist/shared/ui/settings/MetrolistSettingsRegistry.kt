@@ -237,34 +237,15 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.BLUE,
     )
 
-    builder.rootGroup(
-        stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.CONTENT,
-    )
-    builder.rootGroup(
-        stringResource(Res.string.settings_playback),
-        SettingsPageId.PLAYER,
-        SettingsPageId.LYRICS,
-    )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
+    builder.rootGroup(stringResource(Res.string.settings_interface), SettingsPageId.APPEARANCE)
+    builder.rootGroup(stringResource(Res.string.settings_playback), SettingsPageId.PLAYER)
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
-        *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
-            .filter {
-                it in host.availablePages
-            }.toTypedArray(),
+        *listOf(SettingsPageId.STORAGE).filter { it in host.availablePages }.toTypedArray(),
     )
     builder.rootGroup(
         stringResource(Res.string.settings_application_about),
-        *listOf(
-            SettingsPageId.UPDATES,
-            SettingsPageId.ANDROID_AUTO,
-            SettingsPageId.SUPPORTED_LINKS,
-            SettingsPageId.ABOUT,
-            SettingsPageId.DEVTOOLS,
-        ).filter { it in host.availablePages }
-            .toTypedArray(),
+        *listOf(SettingsPageId.UPDATES, SettingsPageId.ABOUT).filter { it in host.availablePages }.toTypedArray(),
     )
     return organizeSettingsRegistry(builder.build())
 }
