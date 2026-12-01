@@ -39,6 +39,18 @@ jobs:
           git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
           git fetch --quiet --no-tags upstream "refs/tags/$tag:refs/tags/$tag"
           if ! git merge-base --is-ancestor "$tag" HEAD; then
+            # Guard: upstream must not touch anything Rosa owns. Rosa-owned = every file our branch
+            # changed relative to upstream, plus the design and permission surfaces listed below.
+            base=$(git merge-base HEAD "$tag")
+            git diff --name-only "$base" HEAD | sort -u > rosa-owned.txt
+            git diff --name-only "$base" "$tag" | sort -u > upstream-changed.txt
+            protected='^(androidApp/src/main/AndroidManifest\.xml|androidApp/build\.gradle\.kts|shared/src/commonMain/kotlin/com/metrolist/shared/ui/(theme|rosa|player)/|shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/(YTItemCards|MiniPlayer|CurrentSongRow|lyrics/)|androidApp/src/main/kotlin/com/metrolist/android/ui/(theme/|components/MiniPlayer|screens/HomeScreen|MetrolistApp))'
+            touched=$( { comm -12 rosa-owned.txt upstream-changed.txt; grep -E "$protected" upstream-changed.txt || true; } | { grep -v '^\.github/' || true; } | sort -u)
+            if [[ -n "$touched" ]]; then
+              echo "::error::Upstream $tag changes files Rosa owns. The current release stays as it is; merge it by hand and check the design."
+              echo "$touched" | sed 's/^/  /'
+              exit 1
+            fi
             if ! git merge --no-edit "$tag"; then
               git merge --abort
               echo "::error::Upstream $tag conflicts with the Rosa changes. The current release stays as it is; merge it by hand."
@@ -103,6 +115,25 @@ jobs:
             -ProsaUpdateRepository=${{ github.repository }} \
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
           cp androidApp/build/outputs/apk/rosa/androidApp-rosa.apk Metrolist-Rosa.apk
+
+      - name: Refuse new permissions
+        if: steps.merge.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)
+          perms() { "$aapt2" dump permissions "$1" | sed -n "s/.*name='\([^']*\)'.*/\1/p" | sort -u; }
+          if ! gh release download --repo "$GITHUB_REPOSITORY" --pattern Metrolist-Rosa.apk --dir previous 2>/dev/null; then
+            echo "No previous release to compare with"
+            exit 0
+          fi
+          added=$(comm -13 <(perms previous/Metrolist-Rosa.apk) <(perms Metrolist-Rosa.apk))
+          if [[ -n "$added" ]]; then
+            echo "::error::The new build asks for permissions the current release does not. Not publishing."
+            echo "$added" | sed 's/^/  /'
+            exit 1
+          fi
 
       - name: Publish release
         if: steps.merge.outputs.build == 'true'
