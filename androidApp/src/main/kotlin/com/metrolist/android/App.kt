@@ -68,7 +68,6 @@ import com.metrolist.shared.discord.DiscordTokenStore
 import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
@@ -324,10 +323,6 @@ class App :
 
         get<CoroutineScope>().launch {
             IconUtils.syncWithPreference(this@App)
-        }
-
-        get<CoroutineScope>().launch {
-            BlockedContent.refreshAiSlopBlocklist()
         }
 
         val nm = NotificationManagerCompat.from(this)

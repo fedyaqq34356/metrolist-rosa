@@ -162,6 +162,22 @@ private fun generatedColorScheme(
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
 
+/** Warm near-black surfaces shared with the Rosa players, so every screen sits on the same glass. */
+fun ColorScheme.rosaSurfaces() =
+    copy(
+        background = Color(0xFF0E0A0B),
+        surface = Color(0xFF0E0A0B),
+        surfaceDim = Color(0xFF0E0A0B),
+        surfaceBright = Color(0xFF2E2427),
+        surfaceContainerLowest = Color(0xFF0B0809),
+        surfaceContainerLow = Color(0xFF141012),
+        surfaceContainer = Color(0xFF191315),
+        surfaceContainerHigh = Color(0xFF211A1C),
+        surfaceContainerHighest = Color(0xFF2A2023),
+        surfaceVariant = Color(0xFF2A2023),
+        outlineVariant = Color(0xFF3A2E31),
+    )
+
 fun ColorScheme.pureBlack() =
     copy(
         surface = Color.Black,

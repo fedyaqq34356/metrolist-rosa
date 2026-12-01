@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -37,11 +38,13 @@ fun animateCurrentSongColors(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "currentSongColors",
     )
+    // Rosa: the current song glows faintly in the artwork accent instead of a solid container.
+    val glow = colorScheme.primary.copy(alpha = 0.16f).compositeOver(colorScheme.surfaceContainerHigh)
     return CurrentSongColors(
-        container = lerp(container, colorScheme.primaryContainer, progress),
-        content = lerp(content, colorScheme.onPrimaryContainer, progress),
-        subtitle = lerp(subtitle, colorScheme.onPrimaryContainer, progress),
-        link = lerp(colorScheme.primary, colorScheme.onPrimaryContainer, progress),
+        container = lerp(container, glow, progress),
+        content = lerp(content, Color.White, progress),
+        subtitle = lerp(subtitle, colorScheme.primary, progress),
+        link = colorScheme.primary,
     )
 }
 

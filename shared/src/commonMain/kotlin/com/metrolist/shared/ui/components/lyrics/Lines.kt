@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -703,6 +705,9 @@ internal class LineLookState(
     }
 }
 
+/** Accent the active lyric line glows into; null keeps the plain text color. */
+val LocalLyricsAccent = compositionLocalOf<Color?> { null }
+
 @Composable
 internal fun InlineLyricsLine(
     entry: LyricsEntry,
@@ -845,17 +850,30 @@ internal fun InlineLyricsLine(
     LaunchedEffect(lineLook, lineLookTarget) {
         lineLook.animateTo(lineLookTarget, staggerDurationMs, scaleStaggerDurationMs)
     }
-    val lineColor = remember(textColor, lineLook) { ColorProducer { textColor.copy(alpha = lineLook.alpha) } }
+    // Rosa: the active line warms into the artwork accent as it fades in, rather than snapping white.
+    val accent = LocalLyricsAccent.current
+    val glowColor: (Float) -> Color =
+        remember(textColor, accent, unlitAlpha) {
+            { a ->
+                if (accent == null) {
+                    textColor.copy(alpha = a)
+                } else {
+                    val glow = ((a - unlitAlpha) / (1f - unlitAlpha)).coerceIn(0f, 1f)
+                    lerp(textColor, accent, glow).copy(alpha = a)
+                }
+            }
+        }
+    val lineColor = remember(glowColor, lineLook) { ColorProducer { glowColor(lineLook.alpha) } }
     val isWordSynced = isWordAnimEnabled && !mainWords.isNullOrEmpty()
     val isActiveNow by rememberUpdatedState(isActive)
     val lineColorProvider: () -> Color =
-        remember(textColor, lineLook, isWordSynced) {
+        remember(glowColor, textColor, lineLook, isWordSynced) {
             {
-                val a = if (isWordSynced && isActiveNow) lineLook.focusedAlpha else lineLook.alpha
-                textColor.copy(alpha = a)
+                if (isWordSynced && isActiveNow) textColor.copy(alpha = lineLook.focusedAlpha) else glowColor(lineLook.alpha)
             }
         }
-    val textColorProvider: () -> Color = remember(textColor) { { textColor } }
+    val litWordColor = accent ?: textColor
+    val textColorProvider: () -> Color = remember(litWordColor) { { litWordColor } }
     val focusedAlphaProvider: () -> Float = remember(lineLook) { { lineLook.focusedAlpha } }
     val translationColor =
         remember(textColor, lineLook) { ColorProducer { textColor.copy(alpha = lineLook.translationAlpha) } }

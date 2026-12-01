@@ -221,6 +221,7 @@ import com.metrolist.shared.ui.components.adjacentArtworkUrls
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.lyrics.LocalLyricsAccent
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.playbackMarquee
@@ -1424,19 +1425,21 @@ fun PlayerScreen(
                                     modifier = Modifier.weight(1f),
                                 ) { showLyrics ->
                                     if (showLyrics) {
-                                        LyricsViewWithPosition(
-                                            viewModel = viewModel,
-                                            lyrics = uiState.lyrics,
-                                            songwriters = uiState.lyricsSongwriters,
-                                            agents = uiState.lyricsAgents,
-                                            provider = uiState.lyricsProvider,
-                                            timingOffsetMs = uiState.lyricsOffsetMs,
-                                            onSeek = viewModel::seekToPosition,
-                                            isLoading = uiState.isLyricsLoading,
-                                            textColor = textBackgroundColor,
-                                            isCasting = castState.isConnected,
-                                            isBuffering = castState.isBuffering,
-                                        )
+                                        CompositionLocalProvider(LocalLyricsAccent provides rosaAccentColor.takeIf { isRosaPlayer }) {
+                                            LyricsViewWithPosition(
+                                                viewModel = viewModel,
+                                                lyrics = uiState.lyrics,
+                                                songwriters = uiState.lyricsSongwriters,
+                                                agents = uiState.lyricsAgents,
+                                                provider = uiState.lyricsProvider,
+                                                timingOffsetMs = uiState.lyricsOffsetMs,
+                                                onSeek = viewModel::seekToPosition,
+                                                isLoading = uiState.isLyricsLoading,
+                                                textColor = textBackgroundColor,
+                                                isCasting = castState.isConnected,
+                                                isBuffering = castState.isBuffering,
+                                            )
+                                        }
                                     } else {
                                         Column(
                                             modifier = Modifier.fillMaxSize(),
@@ -2441,6 +2444,16 @@ fun PlayerScreen(
                                                     .fillMaxWidth()
                                                     .padding(bottom = navigationBarBottomPadding + 8.dp, top = 8.dp),
                                         ) {
+                                            RosaIconButton(
+                                                icon = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                                                description = stringResource(Res.string.repeat),
+                                                tint = if (repeatMode != 0) rosaAccentColor else Color.White.copy(alpha = 0.6f),
+                                                enabled = !isListenTogetherGuest,
+                                                onClick = {
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    viewModel.toggleRepeat()
+                                                },
+                                            )
                                             RosaIconButton(
                                                 icon = MetrolistIcons.Default.Lyrics,
                                                 description = stringResource(Res.string.lyrics),

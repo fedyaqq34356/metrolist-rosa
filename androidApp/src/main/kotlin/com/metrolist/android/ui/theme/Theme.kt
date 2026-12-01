@@ -47,6 +47,7 @@ import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
+import com.metrolist.shared.ui.theme.rosaSurfaces
 import com.metrolist.shared.ui.theme.themeColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -118,10 +119,10 @@ fun MetrolistTheme(
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
+            when {
+                darkTheme && pureBlack -> baseColorScheme.pureBlack()
+                darkTheme -> baseColorScheme.rosaSurfaces()
+                else -> baseColorScheme
             }
         }
 

@@ -428,8 +428,9 @@ fun MetrolistApp(
     val songArtworkColorsEnabled = materialYouEnabled && Settings.shared.dynamicTheme
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    val pureBlack = Settings.shared.isPureBlackTheme(darkTheme)
+    // Rosa build is dark-only: the players are dark glass and a light shell would clash with them.
+    val darkTheme = true
+    val pureBlack = false
 
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(authManager) {

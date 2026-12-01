@@ -55,12 +55,14 @@ internal class NormalizationAudioProcessor(
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         // Bypass non-PCM16 output instead of failing sink configuration.
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) return AudioProcessor.AudioFormat.NOT_SET
+        SpectrumTap.configure(inputAudioFormat.sampleRate, inputAudioFormat.channelCount)
         return inputAudioFormat
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         // An empty replaceOutputBuffer() can return the shared EMPTY_BUFFER that is also our input.
         if (!inputBuffer.hasRemaining()) return
+        SpectrumTap.feed(inputBuffer)
         val output = replaceOutputBuffer(inputBuffer.remaining())
         val gain = streamGain
         if (gain == 1f) {

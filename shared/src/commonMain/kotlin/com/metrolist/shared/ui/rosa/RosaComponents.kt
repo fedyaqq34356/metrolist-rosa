@@ -37,6 +37,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -522,13 +523,16 @@ fun RosaSpectrumSeekBar(
     barCount: Int = 48,
 ) {
     val dim = Color.White.copy(alpha = 0.16f)
+    // The gesture outlives recompositions, so it must call the latest callbacks, not the first song's.
+    val preview by rememberUpdatedState(onSeekPreview)
+    val finished by rememberUpdatedState(onSeekFinished)
     Canvas(
         modifier =
             modifier.pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown()
-                    onSeekPreview((down.position.x / size.width).coerceIn(0f, 1f))
+                    preview((down.position.x / size.width).coerceIn(0f, 1f))
                     down.consume()
                     while (true) {
                         val event = awaitPointerEvent()
@@ -537,10 +541,10 @@ fun RosaSpectrumSeekBar(
                             change.consume()
                             break
                         }
-                        onSeekPreview((change.position.x / size.width).coerceIn(0f, 1f))
+                        preview((change.position.x / size.width).coerceIn(0f, 1f))
                         change.consume()
                     }
-                    onSeekFinished()
+                    finished()
                 }
             },
     ) {

@@ -192,13 +192,23 @@ internal fun PlayerProgressSlider(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(36.dp)
+                    .height(48.dp)
                     .onSizeChanged { trackWidthPx = it.width }
                     .semantics {
                         contentDescription = positionLabel
                         stateDescription = timeDescription
                     },
         )
+        if (showTimers && !isLive) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            ) {
+                val timerColor = Color.White.copy(alpha = if (isDraggingSlider) 0.85f else 0.45f)
+                Text(text = elapsedText, style = timerTextStyle, color = timerColor)
+                Text(text = durationText, style = timerTextStyle, color = Color.White.copy(alpha = 0.45f))
+            }
+        }
     } else {
     key(songId, isLive) {
         PlaybackProgressSlider(

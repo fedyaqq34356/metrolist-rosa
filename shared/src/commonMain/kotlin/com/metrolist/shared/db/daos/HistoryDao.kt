@@ -109,6 +109,30 @@ interface HistoryDao {
     )
     fun recentlyPlayedSongs(limit: Int): Flow<List<Song>>
 
+    /** Songs actually listened to (30 s or more) within the latest events, most replayed first. */
+    @Transaction
+    @Query(
+        """
+        SELECT song.* FROM song
+        JOIN (
+            SELECT songId, COUNT(*) AS plays, MAX(rowId) AS lastPlayed
+            FROM (SELECT songId, playTime, playTimeKnown, rowId FROM event ORDER BY rowId DESC LIMIT :window)
+            WHERE playTimeKnown = 0 OR playTime >= 30000
+            GROUP BY songId
+            ORDER BY plays DESC, lastPlayed DESC
+            LIMIT :limit
+        ) seeds ON seeds.songId = song.id
+        ORDER BY seeds.plays DESC, seeds.lastPlayed DESC
+        """,
+    )
+    fun listeningSeedSongs(
+        window: Int,
+        limit: Int,
+    ): Flow<List<Song>>
+
+    @Query("SELECT DISTINCT songId FROM event")
+    suspend fun playedSongIds(): List<String>
+
     @Transaction
     @Query("SELECT * FROM event WHERE id IN (:ids)")
     suspend fun historyEventsById(ids: List<Long>): List<EventWithSong>
