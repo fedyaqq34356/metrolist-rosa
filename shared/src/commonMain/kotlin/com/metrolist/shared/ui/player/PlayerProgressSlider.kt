@@ -5,6 +5,8 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_playback_position
 import com.metrolist.shared.generated.resources.live
@@ -199,16 +202,6 @@ internal fun PlayerProgressSlider(
                         stateDescription = timeDescription
                     },
         )
-        if (showTimers && !isLive) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            ) {
-                val timerColor = Color.White.copy(alpha = if (isDraggingSlider) 0.85f else 0.45f)
-                Text(text = elapsedText, style = timerTextStyle, color = timerColor)
-                Text(text = durationText, style = timerTextStyle, color = Color.White.copy(alpha = 0.45f))
-            }
-        }
     } else {
     key(songId, isLive) {
         PlaybackProgressSlider(
@@ -296,6 +289,12 @@ internal fun PlayerProgressSlider(
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
                 )
+            } else if (rosaBands != null) {
+                // Rosa: barely-there time that only lights up while scrubbing.
+                val timerAlpha by animateFloatAsState(if (isDraggingSlider) 0.85f else 0.28f, tween(350), label = "rosaTimer")
+                val rosaTimerStyle = timerTextStyle.copy(fontSize = 11.sp, letterSpacing = 0.3.sp)
+                Text(text = elapsedText, style = rosaTimerStyle, color = textBackgroundColor.copy(alpha = timerAlpha))
+                Text(text = durationText, style = rosaTimerStyle, color = textBackgroundColor.copy(alpha = 0.28f))
             } else {
                 Text(
                     text = elapsedText,
