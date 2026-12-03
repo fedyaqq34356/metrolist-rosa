@@ -237,6 +237,17 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.BLUE,
     )
 
+    customPage(
+        SettingsPageId.WRAPPED,
+        stringResource(Res.string.rosa_wrapped_settings_title),
+        stringResource(Res.string.rosa_wrapped_banner_body),
+        MetrolistIcons.Outlined.BarChart,
+        SettingsTone.ORANGE,
+    )
+
+    if (SettingsPageId.WRAPPED in host.availablePages) {
+        builder.rootGroup(stringResource(Res.string.statistics), SettingsPageId.WRAPPED)
+    }
     builder.rootGroup(stringResource(Res.string.settings_interface), SettingsPageId.APPEARANCE)
     builder.rootGroup(stringResource(Res.string.settings_playback), SettingsPageId.PLAYER)
     builder.rootGroup(

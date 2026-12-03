@@ -142,6 +142,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.todayIn
@@ -204,15 +205,16 @@ fun RosaWrappedScreen(
     onExport: suspend (ImageBitmap) -> Boolean,
 ) {
     val zone = TimeZone.currentSystemDefault()
-    val year = remember { Clock.System.todayIn(zone).year }
+    val year = remember { recapYear(Clock.System.todayIn(zone)) }
     var snapshot by remember { mutableStateOf<HistoryStatisticsSnapshot?>(null) }
     var failed by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(database, revision) {
         val since = LocalDate(year, 1, 1).atStartOfDayIn(zone).toEpochMilliseconds()
+        val yearEnd = LocalDate(year + 1, 1, 1).atStartOfDayIn(zone).toEpochMilliseconds()
         database.historyChanges().collectLatest {
             try {
-                snapshot = database.wrappedStatisticsSnapshot(since, Clock.System.now().toEpochMilliseconds())
+                snapshot = database.wrappedStatisticsSnapshot(since, minOf(Clock.System.now().toEpochMilliseconds(), yearEnd))
                 failed = false
             } catch (error: CancellationException) {
                 throw error
@@ -250,13 +252,22 @@ fun RosaWrappedScreen(
     }
 }
 
-/** Home entry to the year so far: a loud card that stays all year, so the recap is there whenever it is wanted. */
+/** January 1 still belongs to the year that just ended; from January 2 the recap follows the new year. */
+private fun recapYear(today: LocalDate): Int = if (today.month == Month.JANUARY && today.day == 1) today.year - 1 else today.year
+
+/** The Home card shows only on January 1, with the whole past year; the rest of the time the recap lives in settings. */
+fun rosaWrappedBannerDue(): Boolean {
+    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    return today.month == Month.JANUARY && today.day == 1
+}
+
+/** Home card for the finished year, shown on January 1. */
 @Composable
 fun RosaWrappedBanner(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val year = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()).year }
+    val year = remember { recapYear(Clock.System.todayIn(TimeZone.currentSystemDefault())) }
     Box(
         modifier
             .fillMaxWidth()

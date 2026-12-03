@@ -12,6 +12,7 @@
     <string name="rosa_track_remove">Remove</string>
     <string name="rosa_track_remove_confirm">Remove this track from My tracks? Plays you already have stay in your history.</string>
     <string name="rosa_wrapped_banner_title">Your %1$s Wrapped</string>
+    <string name="rosa_wrapped_settings_title">Year in review</string>
     <string name="rosa_wrapped_banner_body">Top songs, artists and minutes of the year</string>
     <string name="rosa_wrapped_brand">Rosa Wrapped</string>
     <string name="rosa_wrapped_intro_title">Your %1$s in music</string>

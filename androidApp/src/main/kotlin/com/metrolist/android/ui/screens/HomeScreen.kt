@@ -76,6 +76,7 @@ import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.rosa.RosaRecommendations
 import com.metrolist.shared.ui.rosa.RosaWrappedBanner
+import com.metrolist.shared.ui.rosa.rosaWrappedBannerDue
 import com.metrolist.shared.ui.screens.HomeShelf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -214,6 +215,7 @@ fun HomeScreen(
     val localTracks by remember(database) { database.dao().rosaLocalTracks() }.collectAsStateWithLifecycle(initialValue = emptyList())
     val localSongs = remember(localTracks) { localTracks.map { it.toSongItem() } }
     val localTitle = stringResource(Res.string.rosa_my_tracks)
+    val showWrappedBanner = remember { rosaWrappedBannerDue() }
     var editingTrackId by rememberSaveable { mutableStateOf<String?>(null) }
     val importTracks = rememberRosaTrackImporter(database) { editingTrackId = it }
 
@@ -229,8 +231,10 @@ fun HomeScreen(
                 .fillMaxSize()
                 .onGloballyPositioned { startupPresentation?.homeLaidOut = true },
     ) {
-        item(key = "wrapped_banner") {
-            RosaWrappedBanner(onClick = onNavigateToWrapped, modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 14.dp))
+        if (showWrappedBanner) {
+            item(key = "wrapped_banner") {
+                RosaWrappedBanner(onClick = onNavigateToWrapped, modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 14.dp))
+            }
         }
         item(key = "recent_title") {
             Text(

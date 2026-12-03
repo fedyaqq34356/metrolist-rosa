@@ -12,6 +12,7 @@
     <string name="rosa_track_remove">Удалить</string>
     <string name="rosa_track_remove_confirm">Убрать трек из «Моих треков»? Уже набранные прослушивания останутся в истории.</string>
     <string name="rosa_wrapped_banner_title">Твои итоги %1$s</string>
+    <string name="rosa_wrapped_settings_title">Итоги года</string>
     <string name="rosa_wrapped_banner_body">Топ треков, артистов и минут за год</string>
     <string name="rosa_wrapped_brand">Итоги Rosa</string>
     <string name="rosa_wrapped_intro_title">Твой %1$s в музыке</string>
