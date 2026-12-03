@@ -56,12 +56,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.rosa.RosaLocalTracks
+import com.metrolist.android.rosa.RosaMyTracksHeader
+import com.metrolist.android.rosa.RosaTrackEditor
+import com.metrolist.android.rosa.rememberRosaTrackImporter
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.history_empty
 import com.metrolist.shared.generated.resources.recently_played
+import com.metrolist.shared.generated.resources.rosa_my_tracks
 import com.metrolist.shared.generated.resources.rosa_recommended
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
@@ -70,6 +75,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.rosa.RosaRecommendations
+import com.metrolist.shared.ui.rosa.RosaWrappedBanner
 import com.metrolist.shared.ui.screens.HomeShelf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -178,7 +184,7 @@ fun HomeScreen(
         database
             .dao()
             .listeningSeedSongs(window = SeedWindow, limit = SeedCount)
-            .map { songs -> songs.map { it.toSongItem() } }
+            .map { songs -> songs.map { it.toSongItem() }.filterNot { RosaLocalTracks.isLocalTrack(it.id) } }
             .distinctUntilChanged { old, new -> old.map { it.id } == new.map { it.id } }
     }.collectAsStateWithLifecycle(initialValue = emptyList())
     var recommended by remember { mutableStateOf<List<SongItem>>(emptyList()) }
@@ -205,6 +211,11 @@ fun HomeScreen(
     }
 
     var selectedMenuItem by remember { mutableStateOf<YTItem?>(null) }
+    val localTracks by remember(database) { database.dao().rosaLocalTracks() }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val localSongs = remember(localTracks) { localTracks.map { it.toSongItem() } }
+    val localTitle = stringResource(Res.string.rosa_my_tracks)
+    var editingTrackId by rememberSaveable { mutableStateOf<String?>(null) }
+    val importTracks = rememberRosaTrackImporter(database) { editingTrackId = it }
 
     LazyColumn(
         state = listState,
@@ -218,6 +229,9 @@ fun HomeScreen(
                 .fillMaxSize()
                 .onGloballyPositioned { startupPresentation?.homeLaidOut = true },
     ) {
+        item(key = "wrapped_banner") {
+            RosaWrappedBanner(onClick = onNavigateToWrapped, modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 14.dp))
+        }
         item(key = "recent_title") {
             Text(
                 text = title,
@@ -256,6 +270,26 @@ fun HomeScreen(
                         .background(Color.White.copy(alpha = 0.035f)),
             )
         }
+        item(key = "local_title") {
+            RosaMyTracksHeader(empty = localSongs.isEmpty(), onAdd = importTracks)
+        }
+        itemsIndexed(localSongs, key = { _, song -> "local_${song.id}" }) { index, song ->
+            SongListItem(
+                song = song,
+                onClick = { playerConnection?.playQueue(localSongs, startIndex = index, queueTitle = localTitle) },
+                onShowMenu = { editingTrackId = song.id },
+                isCurrent = currentSong.value?.id == song.id,
+                isPlaying = isPlaying.value,
+                showThumbnail = true,
+                clickableMetadata = false,
+                modifier =
+                    Modifier
+                        .animateItem()
+                        .padding(horizontal = 12.dp, vertical = 3.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Color.White.copy(alpha = 0.035f)),
+            )
+        }
         item(key = "recommended") {
             AnimatedVisibility(
                 visible = recommended.isNotEmpty(),
@@ -270,6 +304,12 @@ fun HomeScreen(
                     onShowMenu = { selectedMenuItem = it },
                 )
             }
+        }
+    }
+
+    editingTrackId?.let { id ->
+        localTracks.firstOrNull { it.id == id }?.let { track ->
+            RosaTrackEditor(database = database, song = track, onDismiss = { editingTrackId = null })
         }
     }
 

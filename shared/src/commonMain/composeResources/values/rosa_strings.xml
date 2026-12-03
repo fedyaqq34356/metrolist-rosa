@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rosa_my_tracks">My tracks</string>
+    <string name="rosa_add_tracks">Add from device</string>
+    <string name="rosa_my_tracks_empty">Add audio files from your phone, then give them a title, artist and cover.</string>
+    <string name="rosa_import_failed">Could not add %1$s</string>
+    <string name="rosa_track_edit">Edit track</string>
+    <string name="rosa_track_title">Title</string>
+    <string name="rosa_track_artist">Artist</string>
+    <string name="rosa_track_album">Album</string>
+    <string name="rosa_track_cover">Change cover</string>
+    <string name="rosa_track_remove">Remove</string>
+    <string name="rosa_track_remove_confirm">Remove this track from My tracks? Plays you already have stay in your history.</string>
+    <string name="rosa_wrapped_banner_title">Your %1$s Wrapped</string>
+    <string name="rosa_wrapped_banner_body">Top songs, artists and minutes of the year</string>
+    <string name="rosa_wrapped_brand">Rosa Wrapped</string>
+    <string name="rosa_wrapped_intro_title">Your %1$s in music</string>
+    <string name="rosa_wrapped_intro_body">Let us look back at what played for you this year.</string>
+    <string name="rosa_wrapped_minutes_kicker">This year your music played for</string>
+    <plurals name="rosa_wrapped_minutes_unit">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="rosa_wrapped_days">
+        <item quantity="one">That is %1$s day of sound without a break.</item>
+        <item quantity="other">That is %1$s days of sound without a break.</item>
+    </plurals>
+    <plurals name="rosa_wrapped_hours">
+        <item quantity="one">That is %1$s hour of sound without a break.</item>
+        <item quantity="other">That is %1$s hours of sound without a break.</item>
+    </plurals>
+    <plurals name="rosa_wrapped_plays">
+        <item quantity="one">%1$s play</item>
+        <item quantity="other">%1$s plays</item>
+    </plurals>
+    <string name="rosa_wrapped_unmeasured">Imported plays have no recorded time, so the real number is higher.</string>
+    <string name="rosa_wrapped_top_song_kicker">Your top song of the year</string>
+    <plurals name="rosa_wrapped_top_song_body">
+        <item quantity="one">It played for you %1$s time.</item>
+        <item quantity="other">It played for you %1$s times.</item>
+    </plurals>
+    <string name="rosa_wrapped_top_songs">Your top songs</string>
+    <string name="rosa_wrapped_top_artist_kicker">Your top artist</string>
+    <plurals name="rosa_wrapped_top_artist_body">
+        <item quantity="one">%1$s play, more than anyone else.</item>
+        <item quantity="other">%1$s plays, more than anyone else.</item>
+    </plurals>
+    <string name="rosa_wrapped_top_artists">Your top artists</string>
+    <string name="rosa_wrapped_top_album_kicker">The album you kept coming back to</string>
+    <string name="rosa_wrapped_peak_kicker">Your hour</string>
+    <string name="rosa_wrapped_peak_body">Most of your music plays around %1$s.</string>
+    <string name="rosa_wrapped_outro_title">That was your year.</string>
+    <string name="rosa_wrapped_outro_body">Here it is on one card.</string>
+    <string name="rosa_wrapped_col_artists">Top artists</string>
+    <string name="rosa_wrapped_col_songs">Top songs</string>
+    <string name="rosa_wrapped_col_minutes">Minutes listened</string>
+    <string name="rosa_wrapped_col_plays">Plays</string>
+    <string name="rosa_wrapped_empty">Nothing to sum up yet. Play some music and come back.</string>
+    <string name="rosa_wrapped_transfer_hint">History in another Metrolist? Make a backup there, then restore it here in Settings, Backup and restore.</string>
+</resources>

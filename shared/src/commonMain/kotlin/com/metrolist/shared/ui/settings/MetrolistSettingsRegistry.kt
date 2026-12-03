@@ -241,7 +241,7 @@ fun rememberMetrolistSettingsRegistry(
     builder.rootGroup(stringResource(Res.string.settings_playback), SettingsPageId.PLAYER)
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
-        *listOf(SettingsPageId.STORAGE).filter { it in host.availablePages }.toTypedArray(),
+        *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE).filter { it in host.availablePages }.toTypedArray(),
     )
     builder.rootGroup(
         stringResource(Res.string.settings_application_about),

@@ -50,7 +50,7 @@ import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.statisticsMediaItem
-import com.metrolist.shared.ui.wrapped.WrappedScreen
+import com.metrolist.shared.ui.rosa.RosaWrappedScreen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -68,13 +68,11 @@ fun AndroidWrappedScreen(onBack: () -> Unit) {
         immersiveContent.value = true
         onDispose { immersiveContent.value = false }
     }
-    WrappedScreen(
+    RosaWrappedScreen(
         database = koinInject<MusicDatabase>(),
         playbackController = LocalPlaybackController.current,
         onBack = onBack,
         onExport = { shareImage(context, it, shareLabel) },
-        exportLabel = shareLabel,
-        onHomeCardRetired = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
     )
 }
 

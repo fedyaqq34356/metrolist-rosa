@@ -133,6 +133,11 @@ interface HistoryDao {
     @Query("SELECT DISTINCT songId FROM event")
     suspend fun playedSongIds(): List<String>
 
+    /** Audio files the listener imported into Rosa, newest first; removed ones keep their history but leave this list. */
+    @Transaction
+    @Query("SELECT * FROM song WHERE substr(id, 1, 11) = 'local_rosa_' AND inLibrary IS NOT NULL ORDER BY inLibrary DESC")
+    fun rosaLocalTracks(): Flow<List<Song>>
+
     @Transaction
     @Query("SELECT * FROM event WHERE id IN (:ids)")
     suspend fun historyEventsById(ids: List<Long>): List<EventWithSong>

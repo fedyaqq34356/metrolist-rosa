@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rosa_my_tracks">Мої треки</string>
+    <string name="rosa_add_tracks">Додати з пристрою</string>
+    <string name="rosa_my_tracks_empty">Додай аудіофайли з телефона і задай їм назву, виконавця та обкладинку.</string>
+    <string name="rosa_import_failed">Не вдалося додати %1$s</string>
+    <string name="rosa_track_edit">Змінити трек</string>
+    <string name="rosa_track_title">Назва</string>
+    <string name="rosa_track_artist">Виконавець</string>
+    <string name="rosa_track_album">Альбом</string>
+    <string name="rosa_track_cover">Змінити обкладинку</string>
+    <string name="rosa_track_remove">Видалити</string>
+    <string name="rosa_track_remove_confirm">Прибрати трек з «Моїх треків»? Вже набрані прослуховування залишаться в історії.</string>
+    <string name="rosa_wrapped_banner_title">Твої підсумки %1$s</string>
+    <string name="rosa_wrapped_banner_body">Топ треків, артистів і хвилин за рік</string>
+    <string name="rosa_wrapped_brand">Підсумки Rosa</string>
+    <string name="rosa_wrapped_intro_title">Твій %1$s у музиці</string>
+    <string name="rosa_wrapped_intro_body">Згадаймо, що звучало в тебе цього року.</string>
+    <string name="rosa_wrapped_minutes_kicker">Цього року музика грала в тебе</string>
+    <plurals name="rosa_wrapped_minutes_unit">
+        <item quantity="one">хвилину</item>
+        <item quantity="few">хвилини</item>
+        <item quantity="many">хвилин</item>
+        <item quantity="other">хвилини</item>
+    </plurals>
+    <plurals name="rosa_wrapped_days">
+        <item quantity="one">Це %1$s день звуку без перерви.</item>
+        <item quantity="few">Це %1$s дні звуку без перерви.</item>
+        <item quantity="many">Це %1$s днів звуку без перерви.</item>
+        <item quantity="other">Це %1$s дня звуку без перерви.</item>
+    </plurals>
+    <plurals name="rosa_wrapped_hours">
+        <item quantity="one">Це %1$s година звуку без перерви.</item>
+        <item quantity="few">Це %1$s години звуку без перерви.</item>
+        <item quantity="many">Це %1$s годин звуку без перерви.</item>
+        <item quantity="other">Це %1$s години звуку без перерви.</item>
+    </plurals>
+    <plurals name="rosa_wrapped_plays">
+        <item quantity="one">%1$s прослуховування</item>
+        <item quantity="few">%1$s прослуховування</item>
+        <item quantity="many">%1$s прослуховувань</item>
+        <item quantity="other">%1$s прослуховування</item>
+    </plurals>
+    <string name="rosa_wrapped_unmeasured">В імпортованих прослуховувань немає записаного часу, тож насправді хвилин більше.</string>
+    <string name="rosa_wrapped_top_song_kicker">Твій головний трек року</string>
+    <plurals name="rosa_wrapped_top_song_body">
+        <item quantity="one">Він звучав у тебе %1$s раз.</item>
+        <item quantity="few">Він звучав у тебе %1$s рази.</item>
+        <item quantity="many">Він звучав у тебе %1$s разів.</item>
+        <item quantity="other">Він звучав у тебе %1$s разу.</item>
+    </plurals>
+    <string name="rosa_wrapped_top_songs">Твої топ-треки</string>
+    <string name="rosa_wrapped_top_artist_kicker">Твій головний артист</string>
+    <plurals name="rosa_wrapped_top_artist_body">
+        <item quantity="one">%1$s прослуховування, більше, ніж у будь-кого.</item>
+        <item quantity="few">%1$s прослуховування, більше, ніж у будь-кого.</item>
+        <item quantity="many">%1$s прослуховувань, більше, ніж у будь-кого.</item>
+        <item quantity="other">%1$s прослуховування, більше, ніж у будь-кого.</item>
+    </plurals>
+    <string name="rosa_wrapped_top_artists">Твої топ-артисти</string>
+    <string name="rosa_wrapped_top_album_kicker">Альбом, що звучав у тебе найчастіше</string>
+    <string name="rosa_wrapped_peak_kicker">Твоя година</string>
+    <string name="rosa_wrapped_peak_body">Найчастіше музика грає в тебе близько %1$s.</string>
+    <string name="rosa_wrapped_outro_title">Ось таким був твій рік.</string>
+    <string name="rosa_wrapped_outro_body">Зібрали все на одній картці.</string>
+    <string name="rosa_wrapped_col_artists">Топ-артисти</string>
+    <string name="rosa_wrapped_col_songs">Топ-треки</string>
+    <string name="rosa_wrapped_col_minutes">Хвилин прослухано</string>
+    <string name="rosa_wrapped_col_plays">Прослуховувань</string>
+    <string name="rosa_wrapped_empty">Поки нема чого підсумовувати. Послухай музику й повертайся.</string>
+    <string name="rosa_wrapped_transfer_hint">Історія лишилася в іншому Metrolist? Зроби там резервну копію і віднови її тут: Налаштування, Резервне копіювання.</string>
+</resources>
