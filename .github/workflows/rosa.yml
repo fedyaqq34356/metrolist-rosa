@@ -47,14 +47,19 @@ jobs:
             protected='^(androidApp/src/main/AndroidManifest\.xml|androidApp/build\.gradle\.kts|shared/src/commonMain/kotlin/com/metrolist/shared/ui/(theme|rosa|player)/|shared/src/commonMain/kotlin/com/metrolist/shared/ui/components/(YTItemCards|MiniPlayer|CurrentSongRow|lyrics/)|androidApp/src/main/kotlin/com/metrolist/android/ui/(theme/|components/MiniPlayer|screens/HomeScreen|MetrolistApp))'
             touched=$( { comm -12 rosa-owned.txt upstream-changed.txt; grep -E "$protected" upstream-changed.txt || true; } | { grep -v '^\.github/' || true; } | sort -u)
             if [[ -n "$touched" ]]; then
-              echo "::error::Upstream $tag changes files Rosa owns. The current release stays as it is; merge it by hand and check the design."
               echo "$touched" | sed 's/^/  /'
-              exit 1
-            fi
-            if ! git merge --no-edit "$tag"; then
+              if [[ "$EVENT" == "schedule" ]]; then
+                echo "::error::Upstream $tag changes files Rosa owns. The current release stays as it is; merge it by hand and check the design."
+                exit 1
+              fi
+              echo "::warning::Upstream $tag changes files Rosa owns. Building rosa without it; merge it by hand."
+            elif ! git merge --no-edit "$tag"; then
               git merge --abort
-              echo "::error::Upstream $tag conflicts with the Rosa changes. The current release stays as it is; merge it by hand."
-              exit 1
+              if [[ "$EVENT" == "schedule" ]]; then
+                echo "::error::Upstream $tag conflicts with the Rosa changes. The current release stays as it is; merge it by hand."
+                exit 1
+              fi
+              echo "::warning::Upstream $tag conflicts with the Rosa changes. Building rosa without it; merge it by hand."
             fi
           fi
           source="$tag@$(git rev-parse --short=12 origin/rosa)"
